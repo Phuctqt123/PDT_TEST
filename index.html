@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Phòng Đào Tạo - HCMUT_TUTOR</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+    }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, #f5f7fa 0%, #ffffff 100%);
+      overflow-x: hidden;
+      color: #333;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: 
+        radial-gradient(circle at 20% 50%, rgba(3, 136, 180, 0.05) 0%, transparent 50%),
+        radial-gradient(circle at 80% 80%, rgba(3, 136, 180, 0.03) 0%, transparent 50%);
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    .main-container {
+      flex: 1;
+      overflow-y: auto;
+      padding-bottom: 65px;
+    }
+
+    .footer-wrapper {
+      position: fixed;
+      bottom: 0;
+      width: 100%;
+      height: 65px;
+      z-index: 1000;
+    }
+
+    /* Added new keyframe animations for enhanced interactivity */
+    @keyframes colorShift {
+      0% { color: #0388B4; text-shadow: 0 0 10px rgba(3, 136, 180, 0.5); }
+      25% { color: #00D4FF; text-shadow: 0 0 20px rgba(0, 212, 255, 0.6); }
+      50% { color: #0388B4; text-shadow: 0 0 10px rgba(3, 136, 180, 0.5); }
+      75% { color: #026689; text-shadow: 0 0 20px rgba(2, 102, 137, 0.6); }
+      100% { color: #0388B4; text-shadow: 0 0 10px rgba(3, 136, 180, 0.5); }
+    }
+
+    @keyframes slideInDown {
+      from {
+        opacity: 0;
+        transform: translateY(-50px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes cardSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(40px) scale(0.95);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    @keyframes glow {
+      0% {
+        opacity: 0;
+      }
+      50% {
+        opacity: 1;
+      }
+      100% {
+        opacity: 0;
+        transform: scale(1.2);
+      }
+    }
+
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0) scale(1.25); }
+      25% { transform: translateY(-15px) scale(1.25); }
+      50% { transform: translateY(0) scale(1.25); }
+      75% { transform: translateY(-8px) scale(1.25); }
+    }
+
+    @keyframes slideInRight {
+      from {
+        opacity: 0;
+        transform: translateX(50px);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+
+    @keyframes float {
+      0%, 100% {
+        transform: translateY(0px);
+      }
+      50% {
+        transform: translateY(-10px);
+      }
+    }
+
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+    }
+
+    @keyframes shimmer {
+      0% {
+        background-position: -1000px 0;
+      }
+      100% {
+        background-position: 1000px 0;
+      }
+    }
+
+    .welcome-section {
+      text-align: center;
+      padding: 40px 20px;
+      margin-top: 30px;
+      animation: slideInDown 0.8s ease;
+    }
+
+    .welcome-text {
+      font-size: 36px;
+      font-weight: 700;
+      margin-bottom: 10px;
+      animation: colorShift 4s ease-in-out infinite;
+      transition: all 0.3s ease;
+      cursor: pointer;
+      letter-spacing: 1px;
+      position: relative;
+    }
+
+    .welcome-text:hover {
+      transform: scale(1.05);
+      filter: brightness(1.2);
+      animation: colorShift 1.5s ease-in-out infinite;
+    }
+
+    .welcome-subtext {
+      font-size: 18px;
+      color: #0388B4;
+      font-weight: 600;
+      animation: slideInDown 0.8s ease 0.2s both;
+      letter-spacing: 0.5px;
+    }
+
+    .welcome-section:hover .welcome-text {
+      filter: drop-shadow(0 0 20px rgba(3, 136, 180, 0.6));
+    }
+
+    /* Added stats section styling */
+    .stats-section {
+      max-width: 1200px;
+      margin: 50px auto;
+      padding: 0 20px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 30px;
+      animation: fadeInUp 0.8s ease 0.3s both;
+    }
+
+    .stat-card {
+      background: white;
+      padding: 25px;
+      border-radius: 15px;
+      text-align: center;
+      box-shadow: 0 4px 15px rgba(3, 136, 180, 0.08);
+      transition: all 0.4s ease;
+      border-left: 4px solid #0388B4;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .stat-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(3, 136, 180, 0.1), transparent);
+      animation: shimmer 2s infinite;
+    }
+
+    .stat-card:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 12px 30px rgba(3, 136, 180, 0.18);
+      border-left-color: #00D4FF;
+    }
+
+    .stat-number {
+      font-size: 32px;
+      font-weight: 700;
+      color: #0388B4;
+      margin-bottom: 8px;
+      animation: pulse 2s ease-in-out infinite;
+    }
+
+    .stat-label {
+      font-size: 14px;
+      color: #666;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    /* Enhanced main services section */
+    .main {
+      max-width: 1200px;
+      margin: 60px auto;
+      padding: 20px;
+      display: flex;
+      justify-content: center;
+      gap: 40px;
+      flex-wrap: wrap;
+    }
+
+    .card {
+      background: white;
+      width: 300px;
+      padding: 40px 30px;
+      border-radius: 20px;
+      text-align: center;
+      box-shadow: 0 8px 24px rgba(3, 136, 180, 0.08);
+      cursor: pointer;
+      transition: all 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+      position: relative;
+      overflow: hidden;
+      border: 2px solid transparent;
+      animation: cardSlideIn 0.6s ease backwards;
+    }
+
+    .card:nth-child(1) { animation-delay: 0s; }
+    .card:nth-child(2) { animation-delay: 0.15s; }
+
+    .card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(135deg, rgba(3, 136, 180, 0.05), rgba(3, 136, 180, 0.02));
+      opacity: 0;
+      transition: opacity 0.4s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-20px) scale(1.03);
+      box-shadow: 0 24px 48px rgba(3, 136, 180, 0.25);
+      border-color: #0388B4;
+    }
+
+    .card:hover::before {
+      opacity: 1;
+    }
+
+    .card:hover::after {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: radial-gradient(circle, rgba(3, 136, 180, 0.1) 0%, transparent 70%);
+      animation: glow 0.6s ease;
+    }
+
+    .card-icon {
+      font-size: 60px;
+      color: #0388B4;
+      margin-bottom: 20px;
+      display: inline-block;
+      transition: all 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .card:hover .card-icon {
+      transform: scale(1.25) rotateY(20deg);
+      color: #026689;
+      animation: bounce 0.6s ease;
+    }
+
+    .card h3 {
+      font-size: 22px;
+      margin-bottom: 12px;
+      font-weight: 700;
+      color: #0388B4;
+      transition: all 0.3s ease;
+    }
+
+    .card:hover h3 {
+      color: #0388B4;
+      text-shadow: 0 0 15px rgba(3, 136, 180, 0.3);
+    }
+
+    .card p {
+      color: #666;
+      font-size: 14px;
+      line-height: 1.6;
+      transition: all 0.3s ease;
+      margin-bottom: 15px;
+    }
+
+    .card:hover p {
+      color: #555;
+      transform: translateY(5px);
+    }
+
+    /* Added quick actions section */
+    .quick-actions-section {
+      max-width: 1200px;
+      margin: 60px auto;
+      padding: 0 20px;
+      animation: fadeInUp 0.8s ease 0.6s both;
+    }
+
+    .quick-actions-section h2 {
+      font-size: 24px;
+      color: #0388B4;
+      margin-bottom: 30px;
+      text-align: center;
+      font-weight: 700;
+    }
+
+    .quick-actions-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 20px;
+    }
+
+    .action-btn {
+      background: white;
+      border: 2px solid #E8F4F8;
+      padding: 20px;
+      border-radius: 12px;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.4s ease;
+      text-decoration: none;
+      color: inherit;
+      box-shadow: 0 4px 12px rgba(3, 136, 180, 0.05);
+    }
+
+    .action-btn:hover {
+      border-color: #0388B4;
+      box-shadow: 0 12px 30px rgba(3, 136, 180, 0.15);
+      transform: translateY(-8px);
+      background: linear-gradient(135deg, #F5F7FA 0%, #E8F4F8 100%);
+    }
+
+    .action-btn i {
+      font-size: 28px;
+      color: #0388B4;
+      display: block;
+      margin-bottom: 10px;
+      transition: all 0.3s ease;
+    }
+
+    .action-btn:hover i {
+      transform: scale(1.3) rotate(10deg);
+      color: #026689;
+    }
+
+    .action-btn p {
+      font-size: 13px;
+      color: #666;
+      font-weight: 600;
+    }
+
+    /* Added recent updates section */
+    .updates-section {
+      max-width: 1200px;
+      margin: 60px auto 100px;
+      padding: 0 20px;
+      animation: fadeInUp 0.8s ease 0.9s both;
+    }
+
+    .updates-section h2 {
+      font-size: 24px;
+      color: #0388B4;
+      margin-bottom: 30px;
+      text-align: center;
+      font-weight: 700;
+    }
+
+    .update-item {
+      background: white;
+      padding: 20px;
+      margin-bottom: 15px;
+      border-radius: 12px;
+      border-left: 4px solid #0388B4;
+      box-shadow: 0 4px 12px rgba(3, 136, 180, 0.05);
+      transition: all 0.3s ease;
+      animation: slideInRight 0.6s ease backwards;
+    }
+
+    .update-item:nth-child(1) { animation-delay: 0s; }
+    .update-item:nth-child(2) { animation-delay: 0.1s; }
+    .update-item:nth-child(3) { animation-delay: 0.2s; }
+
+    .update-item:hover {
+      transform: translateX(8px);
+      box-shadow: 0 12px 25px rgba(3, 136, 180, 0.12);
+      border-left-color: #00D4FF;
+    }
+
+    .update-time {
+      font-size: 12px;
+      color: #0388B4;
+      font-weight: 700;
+      margin-bottom: 8px;
+      text-transform: uppercase;
+    }
+
+    .update-title {
+      font-size: 16px;
+      color: #333;
+      font-weight: 600;
+      margin-bottom: 5px;
+    }
+
+    .update-desc {
+      font-size: 13px;
+      color: #888;
+      line-height: 1.5;
+    }
+
+    @media (max-width: 768px) {
+      .main {
+        margin-top: 40px;
+        gap: 20px;
+      }
+
+      .card {
+        width: 100%;
+        max-width: 300px;
+      }
+
+      .welcome-text {
+        font-size: 28px;
+      }
+
+      .stats-section {
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 20px;
+      }
+
+      .quick-actions-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    a.card,
+    a.card:link,
+    a.card:visited,
+    a.card:hover,
+    a.card:active,
+    a.card:focus {
+      text-decoration: none !important;
+      color: inherit !important;
+      outline: none !important;
+    }
+
+  </style>
+</head>
+<body>
+  <iframe src="header.html" style="width: 100%; border: none; overflow: hidden; display: block;"></iframe>
+
+  <div class="main-container">
+    <section class="welcome-section">
+      <div class="welcome-text">📚 Chào mừng đến Phòng Đào Tạo</div>
+      <div class="welcome-subtext">Quản lý buổi tư vấn và thông tin sinh viên</div>
+    </section>
+
+    <!-- Added statistics dashboard section -->
+    <section class="stats-section">
+      <div class="stat-card">
+        <div class="stat-number">127</div>
+        <div class="stat-label">Sinh viên</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-number">24</div>
+        <div class="stat-label">Buổi tư vấn</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-number">98%</div>
+        <div class="stat-label">Tỉ lệ tham dự</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-number">12</div>
+        <div class="stat-label">Cố vấn</div>
+      </div>
+    </section>
+
+    <main class="main">
+      <a href="PDT_Xemdstuvan.html" class="card">
+        <div class="card-icon">
+          <i class="fas fa-clipboard-list"></i>
+        </div>
+        <h3>Danh sách buổi tư vấn</h3>
+        <p>Xem và quản lý các buổi tư vấn của sinh viên</p>
+        <div style="font-size: 12px; color: #0388B4; font-weight: 600;">Khám phá →</div>
+      </a>
+
+      <a href="PDT_Xemdssinhvien.html" class="card">
+        <div class="card-icon">
+          <i class="fas fa-users"></i>
+        </div>
+        <h3>Danh sách sinh viên</h3>
+        <p>Xem thông tin toàn bộ sinh viên trong hệ thống</p>
+        <div style="font-size: 12px; color: #0388B4; font-weight: 600;">Khám phá →</div>
+      </a>
+    </main>
+
+    <!-- Added quick actions section -->
+    <!-- <section class="quick-actions-section">
+      <h2>Tính năng nhanh</h2>
+      <div class="quick-actions-grid">
+        <div class="action-btn">
+          <i class="fas fa-plus-circle"></i>
+          <p>Thêm sinh viên</p>
+        </div>
+        <div class="action-btn">
+          <i class="fas fa-calendar-plus"></i>
+          <p>Lên lịch tư vấn</p>
+        </div>
+        <div class="action-btn">
+          <i class="fas fa-chart-bar"></i>
+          <p>Thống kê</p>
+        </div>
+        <div class="action-btn">
+          <i class="fas fa-download"></i>
+          <p>Tải báo cáo</p>
+        </div>
+      </div>
+    </section> -->
+
+    <!-- Added recent updates section -->
+    <section class="updates-section">
+      <h2>Cập nhật gần đây</h2>
+      <div class="update-item">
+        <div class="update-time">Hôm nay - 14:30</div>
+        <div class="update-title">Hoàn thành buổi tư vấn</div>
+        <div class="update-desc">Buổi tư vấn "Hướng dẫn chọn ngành" đã kết thúc với 25 sinh viên tham dự</div>
+      </div>
+      <div class="update-item">
+        <div class="update-time">Hôm qua - 10:15</div>
+        <div class="update-title">Sinh viên mới đăng ký</div>
+        <div class="update-desc">5 sinh viên mới đã đăng ký vào hệ thống</div>
+      </div>
+      <div class="update-item">
+        <div class="update-time">2 ngày trước - 09:00</div>
+        <div class="update-title">Lịch tư vấn tháng 11</div>
+        <div class="update-desc">Lịch tư vấn cho tháng 11 đã được cập nhật</div>
+      </div>
+    </section>
+  </div>
+
+  <div class="footer-wrapper">
+    <iframe src="footer.html" style="width: 100%; border: none; overflow: hidden; display: block; height: 100%;"></iframe>
+  </div>
+</body>
+</html>

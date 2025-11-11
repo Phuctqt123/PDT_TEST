@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Danh sách sinh viên - Phòng Đào Tạo</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+    }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, #f5f7fa 0%, #ffffff 100%);
+      color: #333;
+      overflow-x: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: 
+        radial-gradient(circle at 20% 50%, rgba(3, 136, 180, 0.05) 0%, transparent 50%),
+        radial-gradient(circle at 80% 80%, rgba(3, 136, 180, 0.03) 0%, transparent 50%);
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    .main-container {
+      flex: 1;
+      overflow-y: auto;
+      padding-bottom: 65px;
+    }
+
+    .footer-wrapper {
+      position: fixed;
+      bottom: 0;
+      width: 100%;
+      height: 65px;
+      z-index: 1000;
+    }
+
+    /* Animations */
+    @keyframes slideInDown {
+      from {
+        opacity: 0;
+        transform: translateY(-50px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes tableRowIn {
+      from {
+        opacity: 0;
+        transform: translateX(-20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+
+    @keyframes shimmer {
+      0% {
+        background-position: -1000px 0;
+      }
+      100% {
+        background-position: 1000px 0;
+      }
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+    }
+
+    @keyframes scaleIn {
+      from {
+        opacity: 0;
+        transform: scale(0.95);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    /* Header Section */
+    .page-header {
+      text-align: center;
+      padding: 40px 20px;
+      animation: slideInDown 0.8s ease;
+    }
+
+    .page-title {
+      font-size: 36px;
+      font-weight: 700;
+      color: #0388B4;
+      margin-bottom: 10px;
+      letter-spacing: 1px;
+    }
+
+    .page-subtitle {
+      font-size: 16px;
+      color: #666;
+      font-weight: 500;
+    }
+
+    /* Filter & Search Section */
+    .controls-section {
+      max-width: 1200px;
+      margin: 30px auto;
+      padding: 0 20px;
+      animation: fadeInUp 0.8s ease 0.2s both;
+    }
+
+    .search-filter-box {
+      display: flex;
+      gap: 15px;
+      flex-wrap: wrap;
+      align-items: center;
+      background: white;
+      padding: 20px;
+      border-radius: 15px;
+      box-shadow: 0 4px 15px rgba(3, 136, 180, 0.08);
+    }
+
+    .search-box {
+      flex: 1;
+      min-width: 250px;
+      position: relative;
+    }
+
+    .search-box input {
+      width: 100%;
+      padding: 12px 16px 12px 40px;
+      border: 2px solid #E8F4F8;
+      border-radius: 10px;
+      font-size: 14px;
+      font-family: 'Poppins', sans-serif;
+      transition: all 0.3s ease;
+    }
+
+    .search-box input:focus {
+      outline: none;
+      border-color: #0388B4;
+      box-shadow: 0 0 0 3px rgba(3, 136, 180, 0.1);
+    }
+
+    .search-box i {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #0388B4;
+      font-size: 16px;
+    }
+
+    .sort-btn, .export-btn {
+      padding: 12px 20px;
+      border: 2px solid #E8F4F8;
+      background: white;
+      border-radius: 10px;
+      cursor: pointer;
+      font-family: 'Poppins', sans-serif;
+      font-weight: 600;
+      color: #0388B4;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+    }
+
+    .sort-btn:hover, .export-btn:hover {
+      border-color: #0388B4;
+      background: linear-gradient(135deg, #F5F7FA 0%, #E8F4F8 100%);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(3, 136, 180, 0.12);
+    }
+
+    /* Stats Section */
+    .stats-bar {
+      max-width: 1200px;
+      margin: 20px auto;
+      padding: 0 20px;
+      display: flex;
+      gap: 30px;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      animation: fadeInUp 0.8s ease 0.3s both;
+    }
+
+    .stat-item {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+    }
+
+    .stat-icon {
+      width: 50px;
+      height: 50px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, rgba(3, 136, 180, 0.1), rgba(3, 136, 180, 0.05));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #0388B4;
+      font-size: 24px;
+    }
+
+    .stat-content h3 {
+      font-size: 12px;
+      color: #999;
+      font-weight: 500;
+      text-transform: uppercase;
+      margin-bottom: 5px;
+    }
+
+    .stat-content p {
+      font-size: 22px;
+      font-weight: 700;
+      color: #0388B4;
+    }
+
+    /* Table Section */
+    .table-container {
+      max-width: 1200px;
+      margin: 40px auto;
+      padding: 0 20px;
+      animation: fadeInUp 0.8s ease 0.4s both;
+    }
+
+    .table-wrapper {
+      background: white;
+      border-radius: 15px;
+      box-shadow: 0 8px 24px rgba(3, 136, 180, 0.08);
+      overflow: hidden;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+
+    thead {
+      background: linear-gradient(135deg, #0388B4 0%, #026689 100%);
+      color: white;
+    }
+
+    th {
+      padding: 18px 16px;
+      text-align: left;
+      font-weight: 600;
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    td {
+      padding: 16px;
+      border-bottom: 1px solid #f0f0f0;
+      transition: all 0.3s ease;
+    }
+
+    tbody tr {
+      transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+      animation: tableRowIn 0.5s ease backwards;
+    }
+
+    tbody tr:nth-child(1) { animation-delay: 0s; }
+    tbody tr:nth-child(2) { animation-delay: 0.05s; }
+    tbody tr:nth-child(3) { animation-delay: 0.1s; }
+    tbody tr:nth-child(4) { animation-delay: 0.15s; }
+    tbody tr:nth-child(5) { animation-delay: 0.2s; }
+    tbody tr:nth-child(n+6) { animation-delay: 0.25s; }
+
+    tbody tr:hover {
+      background: linear-gradient(90deg, rgba(3, 136, 180, 0.08), transparent);
+      transform: scale(1.01);
+      box-shadow: inset 8px 0 0 #0388B4;
+    }
+
+    .stt {
+      font-weight: 700;
+      color: #0388B4;
+      min-width: 40px;
+    }
+
+    .mssv {
+      color: #0388B4;
+      font-weight: 600;
+    }
+
+    .name {
+      font-weight: 600;
+      color: #333;
+    }
+
+    .sessions {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 50px;
+      height: 50px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, rgba(3, 136, 180, 0.1), rgba(3, 136, 180, 0.05));
+      color: #0388B4;
+      font-weight: 700;
+      font-size: 16px;
+      animation: pulse 2s ease-in-out infinite;
+    }
+
+    .detail-btn {
+      padding: 8px 16px;
+      background: linear-gradient(135deg, #0388B4 0%, #026689 100%);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-family: 'Poppins', sans-serif;
+      font-weight: 600;
+      font-size: 12px;
+      text-transform: uppercase;
+      transition: all 0.3s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .detail-btn:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 20px rgba(3, 136, 180, 0.3);
+    }
+
+    .detail-btn:active {
+      transform: translateY(-1px);
+    }
+
+    /* Pagination Section */
+    .pagination-section {
+      max-width: 1200px;
+      margin: 40px auto;
+      padding: 0 20px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+      animation: fadeInUp 0.8s ease 0.5s both;
+    }
+
+    .page-btn {
+      width: 40px;
+      height: 40px;
+      border: 2px solid #E8F4F8;
+      background: white;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      color: #0388B4;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .page-btn:hover {
+      border-color: #0388B4;
+      background: linear-gradient(135deg, #F5F7FA 0%, #E8F4F8 100%);
+      transform: translateY(-2px);
+    }
+
+    .page-btn.active {
+      background: #0388B4;
+      color: white;
+      border-color: #0388B4;
+    }
+
+    /* Empty State */
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      color: #999;
+    }
+
+    .empty-state i {
+      font-size: 48px;
+      color: #0388B4;
+      margin-bottom: 20px;
+      opacity: 0.6;
+    }
+
+    .empty-state p {
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .page-title {
+        font-size: 28px;
+      }
+
+      .search-filter-box {
+        flex-direction: column;
+      }
+
+      .search-box {
+        min-width: 100%;
+      }
+
+      .stats-bar {
+        gap: 20px;
+        justify-content: center;
+      }
+
+      table {
+        font-size: 12px;
+      }
+
+      th, td {
+        padding: 12px 8px;
+      }
+
+      .detail-btn {
+        padding: 6px 12px;
+        font-size: 11px;
+      }
+
+      .sessions {
+        width: 40px;
+        height: 40px;
+        font-size: 14px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <iframe src="header.html" style="width: 100%; border: none; overflow: hidden; display: block;"></iframe>
+
+  <div class="main-container">
+    <!-- Page Header -->
+    <section class="page-header">
+      <h1 class="page-title">Danh sách sinh viên</h1>
+      <p class="page-subtitle">Quản lý và theo dõi thông tin sinh viên</p>
+    </section>
+
+    <!-- Filter & Search Section -->
+    <section class="controls-section">
+      <div class="search-filter-box">
+        <div class="search-box">
+          <i class="fas fa-search"></i>
+          <input type="text" id="searchInput" placeholder="Tìm theo tên hoặc MSSV...">
+        </div>
+        <button class="sort-btn" onclick="toggleSort()">
+          <i class="fas fa-arrow-up-down"></i>
+          Sắp xếp
+        </button>
+        <button class="export-btn" onclick="exportData()">
+          <i class="fas fa-download"></i>
+          Tải xuống
+        </button>
+      </div>
+    </section>
+
+    <!-- Stats Bar -->
+    <section class="stats-bar">
+      <div class="stat-item">
+        <div class="stat-icon">
+          <i class="fas fa-users"></i>
+        </div>
+        <div class="stat-content">
+          <h3>Tổng sinh viên</h3>
+          <p id="totalStudents">22</p>
+        </div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-icon">
+          <i class="fas fa-check-circle"></i>
+        </div>
+        <div class="stat-content">
+          <h3>Tham dự trên 5 buổi</h3>
+          <p id="activeStudents">18</p>
+        </div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-icon">
+          <i class="fas fa-trophy"></i>
+        </div>
+        <div class="stat-content">
+          <h3>Sinh viên tiêu biểu</h3>
+          <p id="topStudents">5</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Table Section -->
+    <section class="table-container">
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>STT</th>
+              <th>MSSV</th>
+              <th>HỌ VÀ TÊN</th>
+              <th>SỐ BUỔI THAM GIA</th>
+              <th>CHI TIẾT</th>
+            </tr>
+          </thead>
+          <tbody id="studentTableBody">
+            <!-- Student rows will be generated by JavaScript -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Pagination -->
+    <section class="pagination-section">
+      <button class="page-btn" onclick="previousPage()"><i class="fas fa-chevron-left"></i></button>
+      <div id="pageNumbers"></div>
+      <button class="page-btn" onclick="nextPage()"><i class="fas fa-chevron-right"></i></button>
+    </section>
+  </div>
+
+  <div class="footer-wrapper">
+    <iframe src="footer.html" style="width: 100%; border: none; overflow: hidden; display: block; height: 100%;"></iframe>
+  </div>
+
+  <script>
+    // Student data
+    const studentData = [
+      { stt: 1, mssv: 2312449, name: 'Phạm Hồng Nhân', sessions: 5 },
+      { stt: 2, mssv: 2312357, name: 'Nguyễn Cảnh Nguyên', sessions: 4 },
+      { stt: 3, mssv: 2312664, name: 'Bùi Đình Phúc', sessions: 7 },
+      { stt: 4, mssv: 2312445, name: 'Trần Minh Quân', sessions: 8 },
+      { stt: 5, mssv: 2312556, name: 'Lê Hoàng Anh', sessions: 6 },
+      { stt: 6, mssv: 2312778, name: 'Vũ Thanh Huy', sessions: 5 },
+      { stt: 7, mssv: 2312889, name: 'Đặng Bảo Long', sessions: 4 },
+      { stt: 8, mssv: 2312334, name: 'Ngô Văn Toàn', sessions: 9 },
+      { stt: 9, mssv: 2312445, name: 'Hồ Quỳnh Anh', sessions: 3 },
+      { stt: 10, mssv: 2312556, name: 'Phạm Thị Thanh', sessions: 6 },
+      { stt: 11, mssv: 2312667, name: 'Cao Duy Khánh', sessions: 5 },
+      { stt: 12, mssv: 2312778, name: 'Lý Minh Tú', sessions: 4 },
+      { stt: 13, mssv: 2312889, name: 'Trương Gia Bảo', sessions: 7 },
+      { stt: 14, mssv: 2312990, name: 'Nguyễn Tú Linh', sessions: 8 },
+      { stt: 15, mssv: 2313001, name: 'Đỗ Thái Bình', sessions: 5 },
+      { stt: 16, mssv: 2313112, name: 'Phan Văn Hiển', sessions: 6 },
+      { stt: 17, mssv: 2313223, name: 'Vương Khắc Huy', sessions: 4 },
+      { stt: 18, mssv: 2313334, name: 'Mai Thị Hương', sessions: 7 },
+      { stt: 19, mssv: 2313445, name: 'Dương Văn Thắng', sessions: 5 },
+      { stt: 20, mssv: 2313556, name: 'Kiều Anh Tuấn', sessions: 6 },
+      { stt: 21, mssv: 2313667, name: 'Lạc Quốc Minh', sessions: 8 },
+      { stt: 22, mssv: 2313778, name: 'Tạ Thị Phương Linh', sessions: 5 }
+    ];
+
+    let currentPage = 1;
+    const itemsPerPage = 10;
+    let filteredData = [...studentData];
+    let sortAscending = true;
+
+    function renderTable(data) {
+      const start = (currentPage - 1) * itemsPerPage;
+      const end = start + itemsPerPage;
+      const pageData = data.slice(start, end);
+
+      const tbody = document.getElementById('studentTableBody');
+      tbody.innerHTML = pageData.map((student, index) => `
+        <tr>
+          <td class="stt">${student.stt}</td>
+          <td class="mssv">${student.mssv}</td>
+          <td class="name">${student.name}</td>
+          <td><div class="sessions">${student.sessions}</div></td>
+          <td>
+            <a href="xemthontinchitietsv.html" class="detail-btn">
+              <i class="fas fa-eye"></i>Xem
+            </a>
+          </td>
+        </tr>
+      `).join('');
+
+      renderPagination(data.length);
+      updateStats(data);
+    }
+
+    function renderPagination(totalItems) {
+      const totalPages = Math.ceil(totalItems / itemsPerPage);
+      const pageNumbers = document.getElementById('pageNumbers');
+      pageNumbers.innerHTML = '';
+
+      for (let i = 1; i <= totalPages; i++) {
+        const btn = document.createElement('button');
+        btn.className = `page-btn ${i === currentPage ? 'active' : ''}`;
+        btn.textContent = i;
+        btn.onclick = () => {
+          currentPage = i;
+          renderTable(filteredData);
+          document.querySelector('.table-wrapper').scrollIntoView({ behavior: 'smooth' });
+        };
+        pageNumbers.appendChild(btn);
+      }
+    }
+
+    function updateStats(data) {
+      document.getElementById('totalStudents').textContent = data.length;
+      document.getElementById('activeStudents').textContent = data.filter(s => s.sessions >= 5).length;
+      document.getElementById('topStudents').textContent = data.filter(s => s.sessions >= 7).length;
+    }
+
+    document.getElementById('searchInput').addEventListener('input', (e) => {
+      const searchTerm = e.target.value.toLowerCase();
+      filteredData = studentData.filter(student => 
+        student.name.toLowerCase().includes(searchTerm) || 
+        student.mssv.toString().includes(searchTerm)
+      );
+      currentPage = 1;
+      renderTable(filteredData);
+    });
+
+    function toggleSort() {
+      sortAscending = !sortAscending;
+      filteredData.sort((a, b) => {
+        return sortAscending ? a.sessions - b.sessions : b.sessions - a.sessions;
+      });
+      currentPage = 1;
+      renderTable(filteredData);
+    }
+
+    function previousPage() {
+      if (currentPage > 1) {
+        currentPage--;
+        renderTable(filteredData);
+        document.querySelector('.table-wrapper').scrollIntoView({ behavior: 'smooth' });
+      }
+    }
+
+    function nextPage() {
+      const totalPages = Math.ceil(filteredData.length / itemsPerPage);
+      if (currentPage < totalPages) {
+        currentPage++;
+        renderTable(filteredData);
+        document.querySelector('.table-wrapper').scrollIntoView({ behavior: 'smooth' });
+      }
+    }
+
+    function exportData() {
+      const csv = [['STT', 'MSSV', 'HỌ VÀ TÊN', 'SỐ BUỔI THAM GIA']];
+      filteredData.forEach(student => {
+        csv.push([student.stt, student.mssv, student.name, student.sessions]);
+      });
+      
+      const csvContent = csv.map(row => row.join(',')).join('\n');
+      const blob = new Blob([csvContent], { type: 'text/csv' });
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'danh_sach_sinh_vien.csv';
+      a.click();
+    }
+
+    // Initialize
+    renderTable(filteredData);
+  </script>
+</body>
+</html>

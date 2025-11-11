@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chi tiết sinh viên - Phòng Đào Tạo</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+    }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, #f5f7fa 0%, #ffffff 100%);
+      color: #333;
+      overflow-x: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: 
+        radial-gradient(circle at 20% 50%, rgba(3, 136, 180, 0.05) 0%, transparent 50%),
+        radial-gradient(circle at 80% 80%, rgba(3, 136, 180, 0.03) 0%, transparent 50%);
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    .main-container {
+      flex: 1;
+      overflow-y: auto;
+      padding-bottom: 65px;
+    }
+
+    .footer-wrapper {
+      position: fixed;
+      bottom: 0;
+      width: 100%;
+      height: 65px;
+      z-index: 1000;
+    }
+
+    /* Animations */
+    @keyframes slideInDown {
+      from {
+        opacity: 0;
+        transform: translateY(-50px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes cardSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes shimmer {
+      0% {
+        background-position: -1000px 0;
+      }
+      100% {
+        background-position: 1000px 0;
+      }
+    }
+
+    @keyframes floatIn {
+      from {
+        opacity: 0;
+        transform: scale(0.9);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    /* Header Navigation */
+    .page-nav {
+      background: white;
+      padding: 20px;
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      box-shadow: 0 2px 8px rgba(3, 136, 180, 0.1);
+      animation: slideInDown 0.6s ease;
+    }
+
+    .back-btn {
+      padding: 10px 16px;
+      background: linear-gradient(135deg, #0388B4 0%, #026689 100%);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-family: 'Poppins', sans-serif;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.3s ease;
+      text-decoration: none;
+    }
+
+    .back-btn:hover {
+      transform: translateX(-3px);
+      box-shadow: 0 8px 20px rgba(3, 136, 180, 0.3);
+    }
+
+    .page-title-nav {
+      font-size: 20px;
+      font-weight: 700;
+      color: #0388B4;
+      flex: 1;
+    }
+
+    /* Profile Section */
+    .profile-section {
+      max-width: 1000px;
+      margin: 40px auto;
+      padding: 0 20px;
+      animation: fadeInUp 0.8s ease 0.2s both;
+    }
+
+    .profile-card {
+      background: white;
+      border-radius: 20px;
+      padding: 40px;
+      box-shadow: 0 12px 30px rgba(3, 136, 180, 0.1);
+      display: flex;
+      gap: 40px;
+      align-items: center;
+      border: 2px solid rgba(3, 136, 180, 0.08);
+    }
+
+    .profile-avatar {
+      width: 160px;
+      height: 160px;
+      border-radius: 20px;
+      background: linear-gradient(135deg, #0388B4 0%, #026689 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 60px;
+      color: white;
+      flex-shrink: 0;
+      animation: floatIn 0.8s ease 0.3s both;
+      box-shadow: 0 12px 30px rgba(3, 136, 180, 0.2);
+    }
+
+    .profile-info {
+      flex: 1;
+    }
+
+    .profile-name {
+      font-size: 32px;
+      font-weight: 700;
+      color: #0388B4;
+      margin-bottom: 12px;
+    }
+
+    .profile-detail {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .detail-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 15px;
+    }
+
+    .detail-item i {
+      color: #0388B4;
+      font-size: 18px;
+      width: 24px;
+      text-align: center;
+    }
+
+    .detail-label {
+      color: #999;
+      font-weight: 500;
+      min-width: 80px;
+    }
+
+    .detail-value {
+      color: #333;
+      font-weight: 600;
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 16px;
+      background: linear-gradient(135deg, rgba(3, 136, 180, 0.1), rgba(3, 136, 180, 0.05));
+      border-radius: 20px;
+      color: #0388B4;
+      font-weight: 600;
+      font-size: 13px;
+      margin-top: 15px;
+    }
+
+    .status-badge i {
+      font-size: 14px;
+    }
+
+    /* Events Section */
+    .events-section {
+      max-width: 1000px;
+      margin: 60px auto;
+      padding: 0 20px;
+      animation: fadeInUp 0.8s ease 0.4s both;
+    }
+
+    .section-title {
+      font-size: 24px;
+      font-weight: 700;
+      color: #0388B4;
+      margin-bottom: 25px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .section-title i {
+      font-size: 28px;
+    }
+
+    .events-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 20px;
+    }
+
+    .event-card {
+      background: white;
+      border-radius: 15px;
+      padding: 25px;
+      box-shadow: 0 8px 20px rgba(3, 136, 180, 0.08);
+      border: 2px solid rgba(3, 136, 180, 0.05);
+      transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+      animation: cardSlideIn 0.6s ease backwards;
+      cursor: pointer;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .event-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 4px;
+      background: linear-gradient(90deg, transparent, #0388B4, transparent);
+      transition: left 0.6s ease;
+    }
+
+    .event-card:hover::before {
+      left: 100%;
+    }
+
+    .event-card:nth-child(1) { animation-delay: 0s; }
+    .event-card:nth-child(2) { animation-delay: 0.1s; }
+    .event-card:nth-child(3) { animation-delay: 0.2s; }
+    .event-card:nth-child(4) { animation-delay: 0.3s; }
+    .event-card:nth-child(5) { animation-delay: 0.4s; }
+
+    .event-card:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 16px 40px rgba(3, 136, 180, 0.15);
+      border-color: #0388B4;
+    }
+
+    .event-badge {
+      display: inline-block;
+      padding: 6px 12px;
+      background: linear-gradient(135deg, rgba(3, 136, 180, 0.15), rgba(3, 136, 180, 0.08));
+      color: #0388B4;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 12px;
+      text-transform: uppercase;
+    }
+
+    .event-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: #0388B4;
+      margin-bottom: 15px;
+      line-height: 1.3;
+    }
+
+    .event-info {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      font-size: 14px;
+    }
+
+    .info-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 8px 0;
+      border-bottom: 1px solid #f0f0f0;
+    }
+
+    .info-row:last-child {
+      border-bottom: none;
+    }
+
+    .info-icon {
+      color: #0388B4;
+      font-size: 16px;
+      min-width: 20px;
+      margin-top: 2px;
+    }
+
+    .info-label {
+      color: #999;
+      font-weight: 500;
+      min-width: 80px;
+    }
+
+    .info-value {
+      color: #333;
+      font-weight: 600;
+      flex: 1;
+    }
+
+    .event-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 15px;
+      padding-top: 15px;
+      border-top: 1px solid #f0f0f0;
+    }
+
+    .capacity-badge {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #0388B4;
+    }
+
+    .capacity-badge i {
+      font-size: 14px;
+    }
+
+    /* Stats Summary */
+    .stats-summary {
+      max-width: 1000px;
+      margin: 60px auto;
+      padding: 0 20px;
+      animation: fadeInUp 0.8s ease 0.5s both;
+    }
+
+    .summary-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 20px;
+    }
+
+    .summary-card {
+      background: white;
+      border-radius: 15px;
+      padding: 25px;
+      text-align: center;
+      box-shadow: 0 8px 20px rgba(3, 136, 180, 0.08);
+      border: 2px solid rgba(3, 136, 180, 0.05);
+    }
+
+    .summary-card i {
+      font-size: 32px;
+      color: #0388B4;
+      margin-bottom: 12px;
+    }
+
+    .summary-card p {
+      color: #999;
+      font-size: 13px;
+      font-weight: 500;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    .summary-card .value {
+      font-size: 28px;
+      font-weight: 700;
+      color: #0388B4;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .profile-card {
+        flex-direction: column;
+        text-align: center;
+        padding: 30px 20px;
+        gap: 20px;
+      }
+
+      .profile-avatar {
+        width: 120px;
+        height: 120px;
+        font-size: 48px;
+      }
+
+      .profile-name {
+        font-size: 24px;
+      }
+
+      .detail-item {
+        justify-content: center;
+      }
+
+      .events-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .page-nav {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .page-title-nav {
+        font-size: 18px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <iframe src="header.html" style="width: 100%; border: none; overflow: hidden; display: block;"></iframe>
+
+  <div class="main-container">
+    <!-- Navigation Bar -->
+    <div class="page-nav">
+      <div class="page-title-nav">Chi tiết sinh viên</div>
+    </div>
+
+    <!-- Profile Section -->
+    <section class="profile-section">
+      <div class="profile-card">
+        <div class="profile-avatar">
+          <i class="fas fa-user"></i>
+        </div>
+        <div class="profile-info">
+          <div class="profile-name">Phạm Hồng Nhân</div>
+          <div class="profile-detail">
+            <div class="detail-item">
+              <i class="fas fa-id-card"></i>
+              <span class="detail-label">MSSV:</span>
+              <span class="detail-value">2312449</span>
+            </div>
+            <div class="detail-item">
+              <i class="fas fa-book"></i>
+              <span class="detail-label">Lớp:</span>
+              <span class="detail-value">MT23KHM6</span>
+            </div>
+            <div class="detail-item">
+              <i class="fas fa-calendar-check"></i>
+              <span class="detail-label">Buổi tham gia:</span>
+              <span class="detail-value">5</span>
+            </div>
+          </div>
+          <div class="status-badge">
+            <i class="fas fa-check-circle"></i>
+            Sinh viên tích cực
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Events Section -->
+    <section class="events-section">
+      <div class="section-title">
+        <i class="fas fa-list-check"></i>
+        Danh sách buổi tham gia
+      </div>
+
+      <div class="events-grid">
+        <!-- Event 1 -->
+        <div class="event-card">
+          <div class="event-badge">Tư vấn</div>
+          <div class="event-title">Hướng dẫn BTL CNPM</div>
+          <div class="event-info">
+            <div class="info-row">
+              <i class="fas fa-chalkboard-user info-icon"></i>
+              <span class="info-label">Giảng viên:</span>
+              <span class="info-value">Lê Đình Thuận</span>
+            </div>
+            <div class="info-row">
+              <i class="fas fa-calendar-days info-icon"></i>
+              <span class="info-label">Ngày/Giờ:</span>
+              <span class="info-value">30/10/2025 (10:00-13:00)</span>
+            </div>
+            <div class="info-row">
+              <i class="fas fa-map-pin info-icon"></i>
+              <span class="info-label">Địa điểm:</span>
+              <span class="info-value">H3 - 205</span>
+            </div>
+          </div>
+          <div class="event-footer">
+            <div class="capacity-badge">
+              <i class="fas fa-people-group"></i>
+              120 chỗ
+            </div>
+          </div>
+        </div>
+
+        <!-- Event 2 -->
+        <div class="event-card">
+          <div class="event-badge">Hỗ trợ</div>
+          <div class="event-title">Hỗ trợ BTL CNXH</div>
+          <div class="event-info">
+            <div class="info-row">
+              <i class="fas fa-chalkboard-user info-icon"></i>
+              <span class="info-label">Giảng viên:</span>
+              <span class="info-value">Đặng Kiều Diễm</span>
+            </div>
+            <div class="info-row">
+              <i class="fas fa-calendar-days info-icon"></i>
+              <span class="info-label">Ngày/Giờ:</span>
+              <span class="info-value">22/11/2025 (15:00-17:00)</span>
+            </div>
+            <div class="info-row">
+              <i class="fas fa-map-pin info-icon"></i>
+              <span class="info-label">Địa điểm:</span>
+              <span class="info-value">H6 - GĐ</span>
+            </div>
+          </div>
+          <div class="event-footer">
+            <div class="capacity-badge">
+              <i class="fas fa-people-group"></i>
+              200 chỗ
+            </div>
+          </div>
+        </div>
+
+        <!-- Event 3 -->
+        <div class="event-card">
+          <div class="event-badge">Khóa học</div>
+          <div class="event-title">Xử lý ngôn ngữ tự nhiên</div>
+          <div class="event-info">
+            <div class="info-row">
+              <i class="fas fa-chalkboard-user info-icon"></i>
+              <span class="info-label">Giảng viên:</span>
+              <span class="info-value">Dương Hồ Nam</span>
+            </div>
+            <div class="info-row">
+              <i class="fas fa-calendar-days info-icon"></i>
+              <span class="info-label">Ngày/Giờ:</span>
+              <span class="info-value">24/11/2025 (14:00-17:00)</span>
+            </div>
+            <div class="info-row">
+              <i class="fas fa-map-pin info-icon"></i>
+              <span class="info-label">Địa điểm:</span>
+              <span class="info-value">H6 - 112</span>
+            </div>
+          </div>
+          <div class="event-footer">
+            <div class="capacity-badge">
+              <i class="fas fa-people-group"></i>
+              250 chỗ
+            </div>
+          </div>
+        </div>
+
+        <!-- Event 4 -->
+        <div class="event-card">
+          <div class="event-badge">Ôn tập</div>
+          <div class="event-title">Hỗ trợ ôn thi GK Vật Lý 1</div>
+          <div class="event-info">
+            <div class="info-row">
+              <i class="fas fa-chalkboard-user info-icon"></i>
+              <span class="info-label">Giảng viên:</span>
+              <span class="info-value">Dậu Sỹ Hiếu</span>
+            </div>
+            <div class="info-row">
+              <i class="fas fa-calendar-days info-icon"></i>
+              <span class="info-label">Ngày/Giờ:</span>
+              <span class="info-value">14/10/2025 (8:00-11:00)</span>
+            </div>
+            <div class="info-row">
+              <i class="fas fa-map-pin info-icon"></i>
+              <span class="info-label">Địa điểm:</span>
+              <span class="info-value">H1 - 0D1</span>
+            </div>
+          </div>
+          <div class="event-footer">
+            <div class="capacity-badge">
+              <i class="fas fa-people-group"></i>
+              150 chỗ
+            </div>
+          </div>
+        </div>
+
+        <!-- Event 5 -->
+        <div class="event-card">
+          <div class="event-badge">Dự án</div>
+          <div class="event-title">Hỗ trợ BTL3 PPL</div>
+          <div class="event-info">
+            <div class="info-row">
+              <i class="fas fa-chalkboard-user info-icon"></i>
+              <span class="info-label">Giảng viên:</span>
+              <span class="info-value">Nguyễn Hữu Phùng</span>
+            </div>
+            <div class="info-row">
+              <i class="fas fa-calendar-days info-icon"></i>
+              <span class="info-label">Ngày/Giờ:</span>
+              <span class="info-value">02/11/2025 (10:00-13:00)</span>
+            </div>
+            <div class="info-row">
+              <i class="fas fa-map-pin info-icon"></i>
+              <span class="info-label">Địa điểm:</span>
+              <span class="info-value">B4 - 402</span>
+            </div>
+          </div>
+          <div class="event-footer">
+            <div class="capacity-badge">
+              <i class="fas fa-people-group"></i>
+              280 chỗ
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Statistics Summary -->
+    <section class="stats-summary">
+      <div class="section-title">
+        <i class="fas fa-chart-pie"></i>
+        Tóm tắt thống kê
+      </div>
+
+      <div class="summary-cards">
+        <div class="summary-card">
+          <i class="fas fa-calendar-check"></i>
+          <p>Tổng buổi tham gia</p>
+          <div class="value">5</div>
+        </div>
+        <div class="summary-card">
+          <i class="fas fa-percent"></i>
+          <p>Tỉ lệ tham dự</p>
+          <div class="value">100%</div>
+        </div>
+        <div class="summary-card">
+          <i class="fas fa-clock"></i>
+          <p>Tổng giờ học</p>
+          <div class="value">13h</div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="footer-wrapper">
+    <iframe src="footer.html" style="width: 100%; border: none; overflow: hidden; display: block; height: 100%;"></iframe>
+  </div>
+</body>
+</html>
